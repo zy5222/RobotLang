@@ -1,0 +1,11 @@
+// 手動指定步數，用變數和算術
+ROBOT
+  LET n = 1 + 2
+  PRINT "Going forward"
+  PRINT n
+  FORWARD n
+  TURN RIGHT
+  FOR i FROM 1 TO 2
+      FORWARD
+  ENDFOR
+ENDROBOT

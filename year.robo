@@ -1,0 +1,61 @@
+// 用機器人的路線畫出 2027（有抬筆，數字之間不連線）
+ROBOT
+  LET w = 2
+  LET h = 4
+
+  // ---- 第 1 個數字：2 ----
+  FORWARD w
+  TURN RIGHT
+  FORWARD h / 2
+  TURN RIGHT
+  FORWARD w
+  TURN LEFT
+  FORWARD h / 2
+  TURN LEFT
+  FORWARD w
+
+  // ---- 抬筆，移到 0 的左下角 ----
+  PENUP
+  FORWARD 2
+  PENDOWN
+
+  // ---- 第 2 個數字：0（繞一圈長方形，繞兩次邊） ----
+  FOR i FROM 1 TO 2
+      FORWARD w
+      TURN LEFT
+      FORWARD h
+      TURN LEFT
+  ENDFOR
+
+  // ---- 抬筆，移到下一個 2 的左上角 ----
+  PENUP
+  FORWARD 4
+  TURN LEFT
+  FORWARD 4
+  TURN RIGHT
+  PENDOWN
+
+  // ---- 第 3 個數字：2 ----
+  FORWARD w
+  TURN RIGHT
+  FORWARD h / 2
+  TURN RIGHT
+  FORWARD w
+  TURN LEFT
+  FORWARD h / 2
+  TURN LEFT
+  FORWARD w
+
+  // ---- 抬筆，移到 7 的左上角 ----
+  PENUP
+  FORWARD 2
+  TURN LEFT
+  FORWARD 4
+  TURN RIGHT
+  PENDOWN
+
+  // ---- 第 4 個數字：7 ----
+  FORWARD w
+  TURN RIGHT
+  FORWARD h
+ENDROBOT

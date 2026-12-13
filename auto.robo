@@ -1,0 +1,10 @@
+// 沿路走到終點
+ROBOT
+  WHILE NOT AT_GOAL
+      IF FRONT_CLEAR THEN
+          FORWARD
+      ELSE
+          TURN RIGHT
+      ENDIF
+  ENDWHILE
+ENDROBOT

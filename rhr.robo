@@ -1,0 +1,16 @@
+// 右手法則：永遠靠著右手邊的牆走，直到找到終點
+ROBOT
+  WHILE NOT AT_GOAL
+      TURN RIGHT
+      IF NOT FRONT_CLEAR THEN
+          TURN LEFT
+          IF NOT FRONT_CLEAR THEN
+              TURN LEFT
+              IF NOT FRONT_CLEAR THEN
+                  TURN LEFT
+              ENDIF
+          ENDIF
+      ENDIF
+      FORWARD
+  ENDWHILE
+ENDROBOT

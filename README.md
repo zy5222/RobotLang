@@ -124,7 +124,7 @@ Goal reached! 6 steps
 已編譯成 auto_compiled.py，用 py auto_compiled.py 執行（可加 --animate）
 ```
 
-接著把 `auto.robo`（左）和 `auto_compiled.py`（右，拉到最下面的「你的程式（編譯結果）」）並排顯示：
+接著把 `auto.robo`（左）和 `auto_compiled.py`（右，拉到最下面的「程式編譯結果」）並排顯示：
 
 ```
 auto.robo                          auto_compiled.py

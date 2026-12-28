@@ -1,165 +1,136 @@
 # RobotLang
 
-用指令控制機器人走地圖、並且能畫圖的迷你程式語言（編譯器課 Final Project）。
-支援直接執行，也能編譯成獨立的 Python 檔。
+RobotLang 是一個用指令控制機器人走地圖、畫圖的迷你程式語言，以 Python 和 [PLY](https://github.com/dabeaz/ply) 實作。程式可以直接執行，也可以編譯成獨立的 Python 檔。
 
-## 安裝與執行
+本專案為編譯器課程的 Final Project。
 
-先安裝 PLY：`py -m pip install ply`（Windows 請用 `py`，不要用 `python`）
+## 功能
 
-    py main.py auto.robo maze1.txt                      直接執行
-    py main.py auto.robo maze1.txt --animate            逐步動畫
-    py main.py auto.robo maze1.txt --animate --delay=0.8   調整動畫速度（秒）
-    py main.py auto.robo maze1.txt --compile            編譯成 auto_compiled.py
-    py auto_compiled.py [--animate]                     執行編譯結果（不需要 PLY）
+- 變數、算術、`PRINT`、迴圈與條件判斷
+- 機器人移動、轉向，以及偵測前方和終點
+- 抬筆、落筆，可在地圖上畫圖
+- 在終端機逐步播放動畫
+- 編譯成不需要 PLY 的 Python 程式
+- 執行前檢查區塊與語法，錯誤訊息附行號
 
-## 流程
+## 安裝
 
-    程式檔 → checker → lexer → parser → AST ─┬→ interpreter ⇄ world → 畫面
-                                              └→ codegen → xxx_compiled.py
+需要 Python 3 和 PLY：
 
-## 檔案分工
+```
+py -m pip install ply
+```
 
-| 檔案 | 作用 |
+本文的指令以 Windows 的 `py` 為例，macOS / Linux 請改用 `python3`。
+
+## 快速開始
+
+`auto.robo` 會讓機器人自己走到終點：
+
+```
+ROBOT
+WHILE NOT AT_GOAL
+    IF FRONT_CLEAR THEN
+        FORWARD
+    ELSE
+        TURN RIGHT
+    ENDIF
+ENDWHILE
+ENDROBOT
+```
+
+搭配地圖 `maze1.txt` 執行：
+
+```
+py main.py auto.robo maze1.txt
+```
+
+輸出：
+
+```
+S * * *
+# # # *
+. . . v
+Goal reached! 6 steps
+```
+
+## 使用方式
+
+```
+py main.py <程式檔> <地圖檔> [選項]
+```
+
+| 選項 | 說明 |
 |---|---|
-| lexer.py | 切 Token（關鍵字表在這） |
-| checker.py | 檢查 ROBOT / FOR / WHILE / IF 有沒有對應的 END |
-| parser.py | 依 BNF 檢查文法、建語法樹 |
-| world.py | 地圖、機器人位置、筆、每一步的畫面 |
-| interpreter.py | 直接執行語法樹 |
-| codegen.py | 把語法樹翻譯成 Python |
-| main.py | 串起所有步驟 |
+| `--animate` | 逐步播放動畫 |
+| `--delay=秒數` | 調整動畫速度，搭配 `--animate` 使用，例如 `--delay=0.8` |
+| `--compile` | 編譯成 Python 檔 |
 
-## 語言語法
+### 編譯
 
-- 外框：`ROBOT` … `ENDROBOT`
-- 變數：`LET x = 5`（宣告）、`SET x = x + 1`（修改）、`PRINT x`
-- 迴圈：`FOR i FROM 1 TO 5 … ENDFOR`、`WHILE 條件 … ENDWHILE`
-- 條件：`IF 條件 THEN … ELSE … ENDIF`
-- 機器人：`FORWARD`、`FORWARD n`、`TURN LEFT`、`TURN RIGHT`
-- 畫筆：`PENUP`（抬筆）、`PENDOWN`（落筆；腳下這格也會留下痕跡）
-- 詢問地圖：`FRONT_CLEAR`、`AT_GOAL`、`NOT`
-- 註解：`//`
+```
+py main.py auto.robo maze1.txt --compile
+py auto_compiled.py
+```
+
+第一行會產生 `auto_compiled.py`，執行結果與直接執行相同。編譯後的檔案不需要 PLY，也可以加上 `--animate`。
+
+## 語法
+
+程式必須以 `ROBOT` 開頭、`ENDROBOT` 結尾。
+
+| 類別 | 語法 | 說明 |
+|---|---|---|
+| 變數 | `LET x = 5` | 宣告變數 |
+| | `SET x = x + 1` | 修改變數 |
+| 輸出 | `PRINT x` | 印出值 |
+| 迴圈 | `FOR i FROM 1 TO 5 … ENDFOR` | 計數迴圈 |
+| | `WHILE 條件 … ENDWHILE` | 條件迴圈 |
+| 條件 | `IF 條件 THEN … ELSE … ENDIF` | 條件判斷 |
+| 移動 | `FORWARD`、`FORWARD n` | 前進 1 格或 n 格 |
+| | `TURN LEFT`、`TURN RIGHT` | 左轉、右轉 |
+| 畫筆 | `PENUP` | 抬筆，移動時不留痕跡 |
+| | `PENDOWN` | 落筆，目前所在的格子也會留下痕跡 |
+| 偵測 | `FRONT_CLEAR` | 前方是否可以通行 |
+| | `AT_GOAL` | 是否在終點 |
+| 邏輯 | `NOT` | 否定條件 |
+| 註解 | `//` | 單行註解 |
 
 ## 地圖格式
 
-    S . . .
-    # # # .
-    . . . G
+地圖是純文字檔，格子之間以空格分隔：
 
-`S` 起點（剛好一個）、`G` 終點、`#` 牆、`.` 空地。機器人一開始面向東邊（右邊）。
+```
+S . . .
+# # # .
+. . . G
+```
 
-## 規則
-
-- 走一格、轉一次、抬筆或落筆各算 1 步。
-- 撞牆會報錯並停在原地；機器人最多走 1000 步，程式最多執行 10 萬個敘述（防無限迴圈）。
-- 走過的格子畫 `*`，機器人用 `> v < ^` 表示面向。
-
-## 範例檔
-
-| 檔案 | 內容 |
+| 符號 | 意義 |
 |---|---|
-| manual.robo | 變數、算術、PRINT、FOR |
-| auto.robo | WHILE + IF + FRONT_CLEAR，自動走到終點 |
-| rhr.robo | 右手法則走迷宮（搭配 maze2.txt） |
-| year.robo | 畫出 2027（搭配 year_map.txt） |
-| bump.robo / short.robo | 撞牆、沒走到終點 |
-| noend.robo / syn.robo | 缺 END、語法錯誤 |
-| bad1.txt / bad2.txt | 地圖格式錯誤 |
-| pen1.robo | 抬筆落筆小測試 |
+| `S` | 起點，必須剛好一個 |
+| `G` | 終點 |
+| `#` | 牆 |
+| `.` | 空地 |
 
-## 開發用的小工具
+輸出畫面中，`*` 是走過的痕跡，`>` `v` `<` `^` 是機器人的位置與面向。
 
-`test_lexer.py`、`test_parser.py`、`test_checker.py` 可以單獨看 Token、語法樹、區塊檢查的輸出，
-簡報講原理時可以截圖。
+## 執行規則
 
-## 已知限制
+- 機器人一開始面向東邊（右邊）。
+- 前進一格、轉向一次、抬筆或落筆各算 1 步。
+- 撞牆時機器人停在原地，程式報錯並結束。
+- 為了防止無限迴圈，機器人最多走 1000 步，程式最多執行 10 萬個敘述。
 
-- 不支援負號（`SET x = -5` 會報語法錯誤，請寫 `0 - 5`）。
-- 沒有函式、陣列、輸入。
-- 編譯版遇到型別錯誤（例如字串加數字），訊息是 Python 原本的英文。
-- 動畫用 `cls` / `clear` 清畫面，不同終端機行為可能不同，上台前請先試過。
+## 錯誤訊息
 
-## Demo 腳本
-
-上台建議的順序，每一步對應一個重點。指令都在 `RobotLang` 資料夾裡執行（Windows 請用 `py`）。
-
-| 順序 | 指令 | 展示重點 |
-|---|---|---|
-| 1 | `py main.py manual.robo maze1.txt` | 變數、算術、`PRINT`、`FOR`（作業要求的基本功能） |
-| 2 | `py main.py auto.robo maze1.txt --animate` | `WHILE`、`IF/ELSE`、`FRONT_CLEAR`：機器人自己走到終點 |
-| 3 | `py main.py auto.robo maze1.txt --compile`，再執行 `py auto_compiled.py` | **編譯**：把我們的語言翻成獨立的 Python 檔，並執行翻譯結果 |
-| 4 | `py main.py rhr.robo maze2.txt --animate --delay=0.15` | 右手法則走迷宮：用這個語言實作真正的演算法 |
-| 5 | `py main.py noend.robo maze1.txt` | 編譯階段的錯誤：少了 `ENDWHILE`，執行前就被擋下 |
-| 6 | `py main.py bump.robo maze1.txt` | 執行階段的錯誤：機器人撞牆 |
-| 7 | `py main.py year.robo year_map.txt --animate --delay=0.1` | 壓軸：用 `PENUP` / `PENDOWN` 畫出 2027 |
-
-### 預期輸出
-
-**1. `manual.robo`**
-
-```
-Going forward
-3
-S * * *
-# # # *
-. . . v
-Goal reached! 6 steps
-```
-
-**2. `auto.robo`（動畫播完後停在這張）**
-
-```
-S * * *
-# # # *
-. . . v
-Goal reached! 6 steps
-```
-
-**3. 編譯**
-
-`--compile` 會印出：
-
-```
-已編譯成 auto_compiled.py，用 py auto_compiled.py 執行（可加 --animate）
-```
-
-接著把 `auto.robo`（左）和 `auto_compiled.py`（右，拉到最下面的「程式編譯結果」）並排顯示：
-
-```
-auto.robo                          auto_compiled.py
-────────────────────────────       ──────────────────────────────────
-WHILE NOT AT_GOAL                  def _program():
-    IF FRONT_CLEAR THEN                while not (_at_goal()):
-        FORWARD                            _tick()
-    ELSE                                   if _front_clear():
-        TURN RIGHT                             _forward(1, 5)
-    ENDIF                                  else:
-ENDWHILE                                       _turn('RIGHT')
-```
-
-再執行 `py auto_compiled.py`，輸出和直接執行**完全相同**，而且這個檔案不需要 PLY 或其他原始碼就能跑。
-
-**4. `rhr.robo`**
-
-```
-S * # . . . .
-# * # . # # .
-* * . . . # .
-* # # # . # .
-* * * # . . .
-# # * # # # .
-* * * * * * * >
-Goal reached! 54 steps
-```
-
-**5. `noend.robo`**
+區塊沒有關閉（`noend.robo`），執行前就會擋下：
 
 ```
 Line 4: 少了 ENDWHILE（第 2 行的 WHILE 還沒關起來）
 ```
 
-**6. `bump.robo`**（先畫出機器人停的位置，再顯示原因）
+執行時撞牆（`bump.robo`），會先畫出機器人停下的位置，再顯示原因：
 
 ```
 v . . .
@@ -168,7 +139,22 @@ v . . .
 Line 3: 機器人撞到牆了
 ```
 
-**7. `year.robo`**
+## 範例
+
+| 檔案 | 內容 |
+|---|---|
+| `manual.robo` | 變數、算術、`PRINT`、`FOR` |
+| `auto.robo` | 用 `WHILE`、`IF` 和 `FRONT_CLEAR` 自動走到終點 |
+| `rhr.robo` | 右手法則走迷宮，搭配 `maze2.txt` |
+| `year.robo` | 用畫筆畫出 2027，搭配 `year_map.txt` |
+| `pen1.robo` | 抬筆與落筆 |
+| `bump.robo` | 撞牆 |
+| `short.robo` | 沒有走到終點 |
+| `noend.robo` | 缺少 `END` |
+| `syn.robo` | 語法錯誤 |
+| `bad1.txt`、`bad2.txt` | 地圖格式錯誤 |
+
+`py main.py year.robo year_map.txt` 的輸出：
 
 ```
 S * * . * * * . * * * . * * *
@@ -179,19 +165,28 @@ S * * . * * * . * * * . * * *
 Goal reached! 77 steps
 ```
 
-`year.robo` 必須是有 `PENUP` / `PENDOWN` 的版本（77 步）。沒有抬筆的舊版是 67 步，數字之間會連在一起。
+## 專案架構
 
-### 不放進 Demo 的測試檔
+```
+程式檔 → checker → lexer → parser → AST ─┬→ interpreter ⇄ world → 畫面
+                                          └→ codegen → xxx_compiled.py
+```
 
-| 檔案 | 用途 |
+| 檔案 | 作用 |
 |---|---|
-| `short.robo` | 沒走到終點，顯示 `Stopped. 2 steps (goal not reached)` |
-| `syn.robo` | 語法錯誤（`TURN` 後面少了方向） |
-| `pen1.robo` | 抬筆落筆的小測試 |
-| `bad1.txt` / `bad2.txt` | 地圖格式錯誤（每列長度不同／沒有起點） |
+| `main.py` | 程式進入點，串起所有步驟 |
+| `checker.py` | 檢查 `ROBOT` / `FOR` / `WHILE` / `IF` 是否有對應的 `END` |
+| `lexer.py` | 將程式切成 Token，定義關鍵字 |
+| `parser.py` | 依 BNF 檢查文法並建立語法樹 |
+| `interpreter.py` | 直接執行語法樹 |
+| `world.py` | 管理地圖、機器人位置、畫筆與畫面 |
+| `codegen.py` | 將語法樹翻譯成 Python |
 
-### 上台前檢查
+開發時可以用 `test_lexer.py`、`test_parser.py`、`test_checker.py` 分別查看 Token、語法樹和區塊檢查的輸出。
 
-- [ ] 在**上台用的那台電腦**上把 7 個指令都跑過一遍，輸出和上面對得上。
-- [ ] 動畫會用 `cls`（Windows）或 `clear` 清畫面，不同終端機行為可能不同，要實際看過。
-- [ ] 刪掉舊的 `auto_compiled.py`，讓第 3 步現場產生。
+## 已知限制
+
+- 不支援負號，`SET x = -5` 會報語法錯誤，請改寫成 `SET x = 0 - 5`。
+- 不支援函式、陣列和使用者輸入。
+- 編譯後的程式遇到型別錯誤（例如字串加數字）時，會顯示 Python 原本的英文訊息。
+- 動畫以 `cls` / `clear` 清除畫面，效果可能因終端機而異。
